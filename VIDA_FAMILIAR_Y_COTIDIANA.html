@@ -765,7 +765,9 @@
       <div class="status-right">
         <button type="button" class="btn btn-sm" id="toggleOfflineSimBtn" onclick="toggleSimulatedOffline()">Simular sin internet</button>
         <button type="button" class="btn btn-sm hidden" id="syncNowBtn" onclick="flushPendingQueue()">Sincronizar ahora</button>
+        <button type="button" class="btn btn-sm btn-primary" id="saveNowBtn" onclick="saveNow()">Guardar cambios</button>
         <button type="button" class="btn btn-sm" onclick="exportBackupJson()">Exportar respaldo</button>
+        <span id="lastSavedText" class="label">Sin guardar aún</span>
       </div>
     </section>
 
@@ -1549,7 +1551,55 @@
       return appState.expenses.filter((exp) => isDateInPeriod(exp.fecha, mode));
     }
 
+    const LOCAL_STORAGE_KEY = `presupuestoFamiliar.appState.v1`;
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+        localStorage.setItem(LOCAL_STORAGE_KEY + `.savedAt`, nowStamp());
+        updateLastSavedText();
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === `object` && Array.isArray(parsed.incomes)) return parsed;
+      } catch (err) {
+        // Ignore corrupt data
+      }
+      return null;
+    }
+
+    function updateLastSavedText() {
+      const el = document.getElementById(`lastSavedText`);
+      if (!el) return;
+      let stamp = null;
+      try { stamp = localStorage.getItem(LOCAL_STORAGE_KEY + `.savedAt`); } catch (err) {}
+      el.textContent = stamp ? `Guardado: ${stamp}` : `Sin guardar aún`;
+    }
+
+    function saveNow() {
+      if (saveToLocalStorage()) {
+        persistState();
+        showToast(`Cambios guardados en este dispositivo`);
+      } else {
+        showToast(`No se pudo guardar. Usa "Exportar respaldo" para no perder datos.`);
+      }
+    }
+
+    window.addEventListener(`beforeunload`, saveToLocalStorage);
+    document.addEventListener(`visibilitychange`, () => {
+      if (document.visibilityState === `hidden`) saveToLocalStorage();
+    });
+
     async function persistState() {
+      saveToLocalStorage();
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
         try {
           const cleanCopy = JSON.parse(JSON.stringify(appState));
@@ -2789,7 +2839,10 @@
       const expDateInput = document.getElementById(`expFecha`);
       if (expDateInput) expDateInput.value = toIsoDate(new Date());
 
-      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+      const localSaved = loadFromLocalStorage();
+      if (localSaved) {
+        appState = Object.assign(createDefaultState(), localSaved);
+      } else if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
         try {
           const saved = await window.notebookAppApi.getAppState();
           if (saved && typeof saved === `object` && Array.isArray(saved.incomes)) {
@@ -2801,6 +2854,7 @@
       }
 
       renderAll();
+      updateLastSavedText();
 
       if (isAppOnline() && appState.pendingQueue.length > 0) {
         flushPendingQueue();
