@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="haven">
-  <title>Finanzas del hogar y control del bebé — Chelsey y César</title>
+  <title>Finanzas del hogar y control del bebé — Shelsee y César</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -725,22 +725,52 @@
         scroll-behavior: auto !important;
       }
     }
+    .presence-banner {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--positive-container);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 15px;
+      border-bottom: 1px solid currentColor;
+    }
+    .presence-banner.hidden { display: none; }
+    .presence-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: none;
+      animation: presencePulse 1.6s ease-in-out infinite;
+    }
+    @keyframes presencePulse { 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { .presence-dot { animation: none; } }
   </style>
 </head>
 <body>
+  <div id="presenceBanner" class="presence-banner hidden" role="status" aria-live="polite">
+    <span class="presence-dot" aria-hidden="true"></span>
+    <span id="presenceText"></span>
+  </div>
   <div class="page-grid">
     <!-- HEADER -->
     <header class="app-header">
       <div class="header-title-block">
         <h1 class="headline">Finanzas del hogar y <strong>control del bebé</strong></h1>
-        <p class="caption-sage" id="headerPeriodSubtitle">Espacio compartido de Chelsey y César · Equivalencia: 1 mes = 2 quincenas = 4 semanas</p>
+        <p class="caption-sage" id="headerPeriodSubtitle">Espacio compartido de Shelsee y César · Equivalencia: 1 mes = 2 quincenas = 4 semanas</p>
       </div>
 
       <div class="header-controls">
         <div class="control-group">
           <span class="label">Perfil activo</span>
           <div class="segmented" role="group" aria-label="Perfil activo">
-            <button type="button" class="seg-btn" id="profileBtnChelsey" aria-pressed="true" onclick="setActiveProfile('Chelsey')">Chelsey</button>
+            <button type="button" class="seg-btn" id="profileBtnShelsee" aria-pressed="true" onclick="setActiveProfile('Shelsee')">Shelsee</button>
             <button type="button" class="seg-btn" id="profileBtnCesar" aria-pressed="false" onclick="setActiveProfile('César')">César</button>
           </div>
         </div>
@@ -871,7 +901,7 @@
             <div class="panel-head">
               <div>
                 <h2 class="section-title">Actividad <strong>reciente</strong></h2>
-                <p class="caption-sage">Cambios de Chelsey y César</p>
+                <p class="caption-sage">Cambios de Shelsee y César</p>
               </div>
               <button type="button" class="btn btn-sm" onclick="switchTab('notificaciones')">Ver todo</button>
             </div>
@@ -927,7 +957,7 @@
           <div class="field">
             <label for="incTitular">Titular</label>
             <select id="incTitular" class="select">
-              <option value="Chelsey">Chelsey</option>
+              <option value="Shelsee">Shelsee</option>
               <option value="César">César</option>
               <option value="Compartido">Compartido</option>
             </select>
@@ -994,7 +1024,7 @@
               <option value="Casa y Servicios">Casa y Servicios</option>
               <option value="Supermercado">Supermercado</option>
               <option value="Bebé">Bebé</option>
-              <option value="Personal Chelsey">Personal Chelsey</option>
+              <option value="Personal Shelsee">Personal Shelsee</option>
               <option value="Personal César">Personal César</option>
             </select>
           </div>
@@ -1010,7 +1040,7 @@
             <label for="expPagadoPor">Pagado por</label>
             <select id="expPagadoPor" class="select">
               <option value="Cuenta compartida">Cuenta compartida</option>
-              <option value="Chelsey">Chelsey</option>
+              <option value="Shelsee">Shelsee</option>
               <option value="César">César</option>
             </select>
           </div>
@@ -1054,7 +1084,7 @@
               <option value="Casa y Servicios">Casa y Servicios</option>
               <option value="Supermercado">Supermercado</option>
               <option value="Bebé">Bebé</option>
-              <option value="Personal Chelsey">Personal Chelsey</option>
+              <option value="Personal Shelsee">Personal Shelsee</option>
               <option value="Personal César">Personal César</option>
             </select>
           </div>
@@ -1062,7 +1092,7 @@
             <label for="filterExpWho">Pagado por</label>
             <select id="filterExpWho" class="select" onchange="renderExpensesTable()">
               <option value="todos">Todos</option>
-              <option value="Chelsey">Chelsey</option>
+              <option value="Shelsee">Shelsee</option>
               <option value="César">César</option>
               <option value="Cuenta compartida">Cuenta compartida</option>
             </select>
@@ -1207,7 +1237,7 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2 class="section-title">Notificaciones de <strong>Chelsey y César</strong></h2>
+            <h2 class="section-title">Notificaciones de <strong>Shelsee y César</strong></h2>
             <p class="caption-sage">Bitácora de modificaciones en sueldos, presupuestos, gastos e inventario del bebé</p>
           </div>
           <div class="status-right">
@@ -1220,8 +1250,8 @@
           <div class="field">
             <label for="filterNotifAuthor">Filtrar por persona</label>
             <select id="filterNotifAuthor" class="select" onchange="renderNotifications()">
-              <option value="todos">Ambos (Chelsey y César)</option>
-              <option value="Chelsey">Solo Chelsey</option>
+              <option value="todos">Ambos (Shelsee y César)</option>
+              <option value="Shelsee">Solo Shelsee</option>
               <option value="César">Solo César</option>
             </select>
           </div>
@@ -1247,7 +1277,7 @@
       `Casa y Servicios`,
       `Supermercado`,
       `Bebé`,
-      `Personal Chelsey`,
+      `Personal Shelsee`,
       `Personal César`
     ];
 
@@ -1268,7 +1298,7 @@
     function createDefaultState() {
       const todayIso = toIsoDate(new Date());
       return {
-        activeUser: `Chelsey`,
+        activeUser: `Shelsee`,
         budgetMode: `mensual`,
         simulatedOffline: false,
         editingIncomeId: null,
@@ -1286,7 +1316,7 @@
           {
             id: `inc-2`,
             concepto: `Sueldo fijo nómina`,
-            titular: `Chelsey`,
+            titular: `Shelsee`,
             frecuencia: `mensual`,
             monto: 16000,
             activo: true
@@ -1304,7 +1334,7 @@
           "Casa y Servicios": 10000,
           "Supermercado": 6000,
           "Bebé": 4500,
-          "Personal Chelsey": 2500,
+          "Personal Shelsee": 2500,
           "Personal César": 2500
         },
         expenses: [
@@ -1314,9 +1344,9 @@
             categoria: `Bebé`,
             concepto: `Pañales etapa 2 (caja grande)`,
             monto: 680,
-            pagadoPor: `Chelsey`,
+            pagadoPor: `Shelsee`,
             metodo: `Tarjeta débito`,
-            autor: `Chelsey`
+            autor: `Shelsee`
           },
           {
             id: `exp-2`,
@@ -1341,12 +1371,12 @@
           {
             id: `exp-4`,
             fecha: offsetIsoDate(-3),
-            categoria: `Personal Chelsey`,
+            categoria: `Personal Shelsee`,
             concepto: `Cuidado personal y corte`,
             monto: 520,
-            pagadoPor: `Chelsey`,
+            pagadoPor: `Shelsee`,
             metodo: `Tarjeta crédito`,
-            autor: `Chelsey`
+            autor: `Shelsee`
           },
           {
             id: `exp-5`,
@@ -1366,7 +1396,7 @@
             monto: 900,
             pagadoPor: `Cuenta compartida`,
             metodo: `Efectivo`,
-            autor: `Chelsey`
+            autor: `Shelsee`
           }
         ],
         babyItems: [
@@ -1437,7 +1467,7 @@
         notifications: [
           {
             id: `n-1`,
-            autor: `Chelsey`,
+            autor: `Shelsee`,
             texto: `registró el gasto "Pañales etapa 2 (caja grande)" por $680.00`,
             fecha: `${todayIso} 10:15`,
             leida: false
@@ -1626,7 +1656,9 @@
         if (!parsed || typeof parsed !== `object` || !Array.isArray(parsed.incomes)) return;
         const keep = {};
         DEVICE_ONLY_KEYS.forEach(k => { keep[k] = appState[k]; });
-        appState = Object.assign(createDefaultState(), parsed, keep);
+        const mig = migrateNames(parsed);
+        appState = Object.assign(createDefaultState(), mig.state, keep);
+        if (mig.changed) setTimeout(queueSharedWrite, 0);
         saveToLocalStorage();
         renderAll();
       } catch (err) {
@@ -1697,6 +1729,70 @@
         clearTimeout(timer);
         sharedInitialSynced = true;
         setCloudSyncText(`La nube no está disponible; se guarda en este dispositivo`, `warn`);
+      });
+    }
+
+    /* Corrige el nombre anterior en datos guardados */
+    function migrateNames(obj) {
+      try {
+        const json = JSON.stringify(obj);
+        const fixed = json.replace(/Chelsey/g, `Shelsee`);
+        return { state: JSON.parse(fixed), changed: fixed !== json };
+      } catch (err) {
+        return { state: obj, changed: false };
+      }
+    }
+
+    /* ============ QUIÉN ESTÁ CONECTADO (Claude room) ============ */
+    let presenceRoom = null;
+    let presenceKnownPeers = new Set();
+
+    function renderPresence(peers) {
+      const banner = document.getElementById(`presenceBanner`);
+      const text = document.getElementById(`presenceText`);
+      if (!banner || !text) return;
+      const others = peers.filter(p => !p.isMe && p.kind === `viewer`);
+      if (others.length === 0) {
+        banner.classList.add(`hidden`);
+        return;
+      }
+      const names = [...new Set(others.map(p => {
+        const n = p.presence && typeof p.presence.nombre === `string` ? p.presence.nombre.slice(0, 40) : ``;
+        return n || `Alguien más`;
+      }))];
+      const plural = names.length > 1;
+      text.textContent = `${names.join(` y `)} ${plural ? `también están` : `también está`} en la app ahora`;
+      banner.classList.remove(`hidden`);
+    }
+
+    function announcePresence() {
+      if (!presenceRoom) return;
+      presenceRoom.presence({ nombre: appState.activeUser }).catch(() => {});
+    }
+
+    async function connectPresence() {
+      if (!window.claude || typeof window.claude.use !== `function`) return;
+      let room = null;
+      try { room = await window.claude.use(`room`); } catch (err) { room = null; }
+      if (!room) return;
+      presenceRoom = room;
+      announcePresence();
+      room.onPeers(change => {
+        renderPresence(change.peers);
+        [...change.joined, ...change.updated].forEach(p => {
+          if (p.isMe || p.kind !== `viewer`) return;
+          const n = p.presence && typeof p.presence.nombre === `string` ? p.presence.nombre.slice(0, 40) : ``;
+          if (!n || presenceKnownPeers.has(p.peer)) return;
+          presenceKnownPeers.add(p.peer);
+          showToast(`${n} también está en la app ahora`);
+        });
+        change.left.forEach(p => {
+          if (p.isMe || p.kind !== `viewer`) return;
+          presenceKnownPeers.delete(p.peer);
+        });
+      }, () => {
+        const banner = document.getElementById(`presenceBanner`);
+        if (banner) banner.classList.add(`hidden`);
       });
     }
 
@@ -1783,6 +1879,7 @@
 
     function setActiveProfile(name) {
       appState.activeUser = name;
+      announcePresence();
       persistState();
       renderAll();
       showToast(`Perfil activo: ${name}`);
@@ -2227,7 +2324,7 @@
 
     function exportBackupJson() {
       const payload = JSON.stringify(appState, null, 2);
-      triggerDownload(payload, `text/plain`, `respaldo_finanzas_chelsey_cesar.json`);
+      triggerDownload(payload, `text/plain`, `respaldo_finanzas_shelsee_cesar.json`);
       showToast(`Respaldo JSON descargado`);
     }
 
@@ -2237,7 +2334,7 @@
         const cleanConcept = `"${String(e.concepto || ``).replace(/"/g, `""`)}"`;
         return `${e.fecha},${e.categoria},${cleanConcept},${e.monto},${e.pagadoPor},${e.metodo},${e.autor}`;
       }).join(`\n`);
-      triggerDownload(header + rows, `text/csv`, `gastos_chelsey_cesar.csv`);
+      triggerDownload(header + rows, `text/csv`, `gastos_shelsee_cesar.csv`);
       showToast(`Archivo CSV de gastos descargado`);
     }
 
@@ -2252,7 +2349,7 @@
             showToast(`El archivo no tiene el formato de respaldo esperado.`);
             return;
           }
-          appState = Object.assign(createDefaultState(), parsed);
+          appState = Object.assign(createDefaultState(), migrateNames(parsed).state);
           persistState();
           renderAll();
           showToast(`Respaldo restaurado correctamente`);
@@ -2266,12 +2363,12 @@
 
     /* ============ RENDERING ============ */
     function renderHeaderControls() {
-      const cBtn = document.getElementById(`profileBtnChelsey`);
+      const cBtn = document.getElementById(`profileBtnShelsee`);
       const cesBtn = document.getElementById(`profileBtnCesar`);
       const sBtn = document.getElementById(`modeBtnSemanal`);
       const mBtn = document.getElementById(`modeBtnMensual`);
 
-      if (cBtn) cBtn.setAttribute(`aria-pressed`, appState.activeUser === `Chelsey` ? `true` : `false`);
+      if (cBtn) cBtn.setAttribute(`aria-pressed`, appState.activeUser === `Shelsee` ? `true` : `false`);
       if (cesBtn) cesBtn.setAttribute(`aria-pressed`, appState.activeUser === `César` ? `true` : `false`);
       if (sBtn) sBtn.setAttribute(`aria-pressed`, appState.budgetMode === `semanal` ? `true` : `false`);
       if (mBtn) mBtn.setAttribute(`aria-pressed`, appState.budgetMode === `mensual` ? `true` : `false`);
@@ -2480,7 +2577,7 @@
       // 3. Partner summary
       const partnerBox = document.getElementById(`partnerSummaryBox`);
       if (partnerBox) {
-        const people = [`Chelsey`, `César`, `Cuenta compartida`];
+        const people = [`Shelsee`, `César`, `Cuenta compartida`];
         partnerBox.innerHTML = people.map((p) => {
           const incVal = p === `Cuenta compartida`
             ? getTotalIncomeForMode(mode, `Compartido`)
@@ -2553,14 +2650,14 @@
     function renderIncomesSection() {
       const cardsEl = document.getElementById(`incomePartnerCards`);
       if (cardsEl) {
-        const chelM = getTotalIncomeForMode(`mensual`, `Chelsey`);
+        const chelM = getTotalIncomeForMode(`mensual`, `Shelsee`);
         const cesM = getTotalIncomeForMode(`mensual`, `César`);
         const compM = getTotalIncomeForMode(`mensual`, `Compartido`);
         const totalM = chelM + cesM + compM;
 
         cardsEl.innerHTML = `
           <article class="kpi-card">
-            <span class="label">Ingresos de Chelsey</span>
+            <span class="label">Ingresos de Shelsee</span>
             <p class="kpi-value">${formatMoney(chelM)} <span class="label">/ mes</span></p>
             <span class="kpi-meta">${formatMoney(chelM / 4)} por semana</span>
           </article>
@@ -2595,7 +2692,7 @@
               <td><input id="editIncConcepto-${inc.id}" class="input input-compact" type="text" value="${escapeHtml(inc.concepto)}" aria-label="Concepto"></td>
               <td>
                 <select id="editIncTitular-${inc.id}" class="select input-compact" aria-label="Titular">
-                  <option value="Chelsey" ${inc.titular === `Chelsey` ? `selected` : ``}>Chelsey</option>
+                  <option value="Shelsee" ${inc.titular === `Shelsee` ? `selected` : ``}>Shelsee</option>
                   <option value="César" ${inc.titular === `César` ? `selected` : ``}>César</option>
                   <option value="Compartido" ${inc.titular === `Compartido` ? `selected` : ``}>Compartido</option>
                 </select>
@@ -2734,7 +2831,7 @@
               <td>
                 <select id="editExpWho-${e.id}" class="select input-compact" aria-label="Pagado por">
                   <option value="Cuenta compartida" ${e.pagadoPor === `Cuenta compartida` ? `selected` : ``}>Cuenta compartida</option>
-                  <option value="Chelsey" ${e.pagadoPor === `Chelsey` ? `selected` : ``}>Chelsey</option>
+                  <option value="Shelsee" ${e.pagadoPor === `Shelsee` ? `selected` : ``}>Shelsee</option>
                   <option value="César" ${e.pagadoPor === `César` ? `selected` : ``}>César</option>
                 </select>
               </td>
@@ -2956,12 +3053,12 @@
 
       const localSaved = loadFromLocalStorage();
       if (localSaved) {
-        appState = Object.assign(createDefaultState(), localSaved);
+        appState = Object.assign(createDefaultState(), migrateNames(localSaved).state);
       } else if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
         try {
           const saved = await window.notebookAppApi.getAppState();
           if (saved && typeof saved === `object` && Array.isArray(saved.incomes)) {
-            appState = Object.assign(createDefaultState(), saved);
+            appState = Object.assign(createDefaultState(), migrateNames(saved).state);
           }
         } catch (err) {
           // Use default state if loading fails
@@ -2971,6 +3068,7 @@
       renderAll();
       updateLastSavedText();
       connectSharedDb();
+      connectPresence();
 
       if (isAppOnline() && appState.pendingQueue.length > 0) {
         flushPendingQueue();
