@@ -768,6 +768,7 @@
         <button type="button" class="btn btn-sm btn-primary" id="saveNowBtn" onclick="saveNow()">Guardar cambios</button>
         <button type="button" class="btn btn-sm" onclick="exportBackupJson()">Exportar respaldo</button>
         <span id="lastSavedText" class="label">Sin guardar aún</span>
+        <span id="cloudSyncText" class="tag">Solo en este dispositivo</span>
       </div>
     </section>
 
@@ -1587,7 +1588,7 @@
     function saveNow() {
       if (saveToLocalStorage()) {
         persistState();
-        showToast(`Cambios guardados en este dispositivo`);
+        showToast(sharedDoc ? `Cambios guardados y compartidos` : `Cambios guardados en este dispositivo`);
       } else {
         showToast(`No se pudo guardar. Usa "Exportar respaldo" para no perder datos.`);
       }
@@ -1598,8 +1599,110 @@
       if (document.visibilityState === `hidden`) saveToLocalStorage();
     });
 
+    /* ============ SINCRONIZACIÓN COMPARTIDA (Claude db) ============ */
+    const DEVICE_ONLY_KEYS = [`activeUser`, `budgetMode`, `simulatedOffline`, `editingIncomeId`, `editingExpenseId`, `editingBabyId`];
+    let sharedDoc = null;
+    let sharedInitialSynced = false;
+    let sharedLastJson = null;
+    let sharedWriting = false;
+    let sharedDirty = false;
+
+    function setCloudSyncText(text, kind) {
+      const el = document.getElementById(`cloudSyncText`);
+      if (!el) return;
+      el.textContent = text;
+      el.className = `tag` + (kind === `ok` ? ` tag-sage` : kind === `warn` ? ` tag-warn` : ``);
+    }
+
+    function sharedPayloadJson() {
+      const copy = JSON.parse(JSON.stringify(appState));
+      DEVICE_ONLY_KEYS.forEach(k => { delete copy[k]; });
+      return JSON.stringify(copy);
+    }
+
+    function applyRemoteState(json) {
+      try {
+        const parsed = JSON.parse(json);
+        if (!parsed || typeof parsed !== `object` || !Array.isArray(parsed.incomes)) return;
+        const keep = {};
+        DEVICE_ONLY_KEYS.forEach(k => { keep[k] = appState[k]; });
+        appState = Object.assign(createDefaultState(), parsed, keep);
+        saveToLocalStorage();
+        renderAll();
+      } catch (err) {
+        // Ignorar datos remotos dañados
+      }
+    }
+
+    function queueSharedWrite() {
+      if (!sharedDoc) return;
+      sharedDirty = true;
+      if (sharedInitialSynced && !sharedWriting) runSharedWrites();
+    }
+
+    async function runSharedWrites() {
+      sharedWriting = true;
+      while (sharedDirty && sharedDoc) {
+        sharedDirty = false;
+        const json = sharedPayloadJson();
+        if (json === sharedLastJson) continue;
+        try {
+          await sharedDoc.set({ json, savedAt: nowStamp(), by: appState.activeUser });
+          sharedLastJson = json;
+          setCloudSyncText(`Compartido · actualizado ${nowStamp()}`, `ok`);
+        } catch (err) {
+          if (err && err.code === `invalid_argument`) {
+            setCloudSyncText(`Solo lectura: pide permiso de Editor para guardar`, `warn`);
+            sharedDoc = null;
+          } else {
+            setCloudSyncText(`No se pudo subir; se reintenta con el próximo cambio`, `warn`);
+          }
+          break;
+        }
+      }
+      sharedWriting = false;
+    }
+
+    async function connectSharedDb() {
+      if (!window.claude || typeof window.claude.use !== `function`) return;
+      let db = null;
+      try { db = await window.claude.use(`db`); } catch (err) { db = null; }
+      if (!db) return;
+      sharedDoc = db.doc(`hogar/estado`);
+      setCloudSyncText(`Conectando con la nube…`);
+      const timer = setTimeout(() => {
+        setCloudSyncText(`Sin conexión a la nube; se guarda en este dispositivo`, `warn`);
+      }, 10000);
+      sharedDoc.onSnapshot(snap => {
+        if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+        clearTimeout(timer);
+        const firstSync = !sharedInitialSynced;
+        sharedInitialSynced = true;
+        if (snap.exists) {
+          const d = snap.data() || {};
+          const json = typeof d.json === `string` ? d.json : null;
+          if (json && json !== sharedLastJson) {
+            sharedLastJson = json;
+            if (firstSync) sharedDirty = false;
+            applyRemoteState(json);
+          }
+          const who = typeof d.by === `string` ? d.by : ``;
+          const when = typeof d.savedAt === `string` ? d.savedAt : ``;
+          setCloudSyncText(`Compartido · ${who ? who + ` ` : ``}${when}`.trim(), `ok`);
+        } else {
+          setCloudSyncText(`Compartido · sin cambios todavía`, `ok`);
+        }
+        if (sharedDirty && !sharedWriting) runSharedWrites();
+      }, () => {
+        clearTimeout(timer);
+        sharedInitialSynced = true;
+        setCloudSyncText(`La nube no está disponible; se guarda en este dispositivo`, `warn`);
+      });
+    }
+
     async function persistState() {
       saveToLocalStorage();
+      queueSharedWrite();
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
         try {
           const cleanCopy = JSON.parse(JSON.stringify(appState));
@@ -2089,7 +2192,19 @@
       showToast(`Datos restablecidos a los valores iniciales`);
     }
 
-    function triggerDownload(content, contentType, filename) {
+    async function triggerDownload(content, contentType, filename) {
+      if (window.claude && typeof window.claude.use === `function`) {
+        try {
+          const downloads = await window.claude.use(`downloads`);
+          if (downloads) {
+            await downloads.save({ filename, data: content });
+            return;
+          }
+        } catch (err) {
+          showToast(`No se pudo descargar el archivo.`);
+          return;
+        }
+      }
       if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
         window.notebookAppApi.triggerFileDownload({
           content,
@@ -2855,6 +2970,7 @@
 
       renderAll();
       updateLastSavedText();
+      connectSharedDb();
 
       if (isAppOnline() && appState.pendingQueue.length > 0) {
         flushPendingQueue();
